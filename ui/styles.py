@@ -408,18 +408,16 @@ def render_profile_card(full_name: str, role_label: str, employee_id: str) -> No
     """Render a minimal user profile badge in the sidebar."""
     parts = [p for p in full_name.strip().split() if p]
     initials = "".join(p[0].upper() for p in parts[:2]) or "U"
-    st.markdown(
-        f"""
-        <div class="apple-profile-card">
-            <div class="apple-avatar">{html.escape(initials)}</div>
-            <div>
-                <div class="apple-profile-name">{html.escape(full_name)}</div>
-                <div class="apple-profile-meta">{html.escape(role_label)} · {html.escape(employee_id)}</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    card_html = (
+        '<div class="apple-profile-card">'
+        f'<div class="apple-avatar">{html.escape(initials)}</div>'
+        "<div>"
+        f'<div class="apple-profile-name">{html.escape(full_name)}</div>'
+        f'<div class="apple-profile-meta">{html.escape(role_label)} · {html.escape(employee_id)}</div>'
+        "</div>"
+        "</div>"
     )
+    st.markdown(card_html, unsafe_allow_html=True)
 
 
 def render_balance_cards(balances: list[dict]) -> None:
@@ -430,17 +428,15 @@ def render_balance_cards(balances: list[dict]) -> None:
         avail = float(b.get("available") or 0)
         pct = max(0.0, min(100.0, (avail / total * 100.0) if total > 0 else 0.0))
         items.append(
-            f"""
-            <div class="apple-balance-item">
-                <div class="apple-balance-row">
-                    <span class="apple-balance-type">{html.escape(str(b["leave_type"]))}</span>
-                    <span class="apple-balance-nums">{avail:g} / {total:g} days</span>
-                </div>
-                <div class="apple-balance-bar">
-                    <div class="apple-balance-fill" style="width:{pct:.0f}%"></div>
-                </div>
-            </div>
-            """
+            '<div class="apple-balance-item">'
+            '<div class="apple-balance-row">'
+            f'<span class="apple-balance-type">{html.escape(str(b["leave_type"]))}</span>'
+            f'<span class="apple-balance-nums">{avail:g} / {total:g} days</span>'
+            "</div>"
+            '<div class="apple-balance-bar">'
+            f'<div class="apple-balance-fill" style="width:{pct:.0f}%"></div>'
+            "</div>"
+            "</div>"
         )
     st.markdown(f'<div class="apple-balance-list">{"".join(items)}</div>', unsafe_allow_html=True)
 
