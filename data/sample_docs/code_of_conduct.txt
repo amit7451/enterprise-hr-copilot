@@ -1,0 +1,26 @@
+ACME TECH PVT LTD - CODE OF CONDUCT
+SAMPLE DOCUMENT FOR DEMONSTRATION ONLY. Acme Tech Pvt Ltd is a fictional company. Version 4.0.
+
+1. Working hours
+Standard working hours are 9:30 AM to 6:30 PM, Monday to Friday, including a one-hour lunch break.
+The company does not require employees to work on weekends except for approved on-call duties.
+
+2. Respectful workplace
+Acme Tech has zero tolerance for harassment, discrimination or bullying of any kind. This includes sexual
+harassment. Complaints of sexual harassment are handled by the Internal Committee in line with the Prevention
+of Sexual Harassment (POSH) Act. Complaints can be sent confidentially to hr-help@acme-sample.example.
+
+3. Gifts and hospitality
+Employees must not accept gifts worth more than Rs 2,000 from clients, vendors or partners. Any gift above this
+value must be declined politely or reported to HR within 5 working days.
+
+4. Conflict of interest
+Employees must disclose any financial interest in a vendor, client or competitor to HR. Outside employment that
+competes with Acme Tech is not allowed. Other side work requires written approval from the department head.
+
+5. Confidentiality
+Employees must not share confidential company, client or employee information outside the company, during or
+after employment. Confidential documents must only be stored in company-approved systems.
+
+6. Social media
+Employees must not speak on behalf of the company on social media unless authorised by the communications team.

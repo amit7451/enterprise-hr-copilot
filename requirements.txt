@@ -1,0 +1,13 @@
+# Core app (versions in comments are the ones this project was tested with)
+streamlit>=1.45,<2            # tested 1.68
+langgraph>=1.0,<2             # tested 1.3.2
+langchain-core>=1.0,<2        # tested 1.9.4
+langchain-google-genai>=4.0,<5  # tested 4.6.0  (Gemini API)
+langchain-text-splitters>=1.0,<2  # tested 1.2.0
+chromadb>=1.0,<2              # tested 1.5.9
+pypdf>=5.0                    # tested 6.17.0
+python-dotenv>=1.0
+
+# Embeddings. This pulls in PyTorch (large). To keep the install small on a CPU-only machine run first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+sentence-transformers>=3.0

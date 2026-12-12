@@ -1,0 +1,11 @@
+.env
+.streamlit/secrets.toml
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+# runtime state (recreated automatically)
+data/hr_copilot.db
+data/chroma/
+data/logs/

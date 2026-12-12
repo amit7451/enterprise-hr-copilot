@@ -1,0 +1,11 @@
+.env
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+tests
+data/hr_copilot.db
+data/chroma
+data/logs

@@ -1,0 +1,26 @@
+ACME TECH PVT LTD - REMOTE AND HYBRID WORK POLICY
+SAMPLE DOCUMENT FOR DEMONSTRATION ONLY. Acme Tech Pvt Ltd is a fictional company. Version 2.0.
+
+1. Hybrid working model
+Employees work in a hybrid model. Every employee is expected to be in the office at least 3 days per week.
+The recommended in-office days are Tuesday, Wednesday and Thursday. Team leads may agree different days
+for their team if the team's in-office overlap is maintained.
+
+2. Core hours
+All employees must be available online between 11:00 and 16:00 IST on working days, whichever location
+they work from. Outside core hours, working times are flexible as agreed with the line manager.
+
+3. Working from another city or country
+An employee may work remotely from a different city for up to 15 working days per calendar year with the
+prior written approval of their manager. Working from another country is not permitted without approval
+from HR and the legal team, because of tax and visa implications.
+
+4. Equipment and home office
+The company provides a laptop to every employee. A one-time home-office allowance of Rs 8,000 is available
+to employees to buy a monitor, chair or similar equipment, claimed with a bill within 60 days of joining or
+of the start of the hybrid arrangement. Equipment bought with the allowance remains company property if the
+employee leaves within 12 months.
+
+5. Information security when working remotely
+Employees must use the company VPN when accessing internal systems, lock their screen when away, and never
+work on confidential documents on shared or public computers.

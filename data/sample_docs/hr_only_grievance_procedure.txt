@@ -1,0 +1,19 @@
+ACME TECH PVT LTD - HR INTERNAL: GRIEVANCE HANDLING PROCEDURE (HR TEAM ONLY)
+SAMPLE DOCUMENT FOR DEMONSTRATION ONLY. Acme Tech Pvt Ltd is a fictional company. Version 1.2.
+This document is restricted to the HR team and is not visible to regular employees.
+
+1. Acknowledgement
+HR must acknowledge every formal grievance within 2 working days of receiving it and assign a case owner.
+
+2. Investigation timeline
+The case owner must complete the investigation within 15 working days. If more time is needed, the case owner
+must get written approval from the HR Manager and inform the employee of the new date.
+
+3. Confidentiality
+Grievance files are stored in the restricted HR drive. Only the case owner, the HR Manager and members of the
+Internal Committee may access the file. Details must never be shared with the employee's reporting manager
+unless the complaint concerns that manager's conduct and the HR Manager approves.
+
+4. Escalation
+Grievances involving a director, or an allegation of harassment, must be escalated to the Internal Committee
+on the same working day they are received.
