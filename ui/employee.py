@@ -7,13 +7,14 @@ from tools import hr_tools
 from ui.chat import render_chat
 from ui.components import pretty_status_rows, reset_conversation, sign_out
 from ui.services import Services
-from ui.styles import render_balance_cards, render_profile_card
+from ui.styles import render_balance_cards, render_logo, render_profile_card
 
 PAGES = ("Assistant", "My Leave & Tickets")
 
 
 def _sidebar(user: dict) -> str:
     with st.sidebar:
+        render_logo(width=116, centered=False)
         render_profile_card(user["full_name"], "Employee", user["employee_id"])
 
         page = st.radio("Navigate", PAGES, label_visibility="collapsed")

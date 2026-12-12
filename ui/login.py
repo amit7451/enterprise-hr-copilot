@@ -9,6 +9,7 @@ import streamlit as st
 from authentication.auth import authenticate
 from config import get_settings
 from database.seed import DEMO_CREDENTIALS
+from ui.styles import render_logo
 
 MAX_ATTEMPTS = 5
 LOCKOUT_SECONDS = 30
@@ -17,6 +18,7 @@ LOCKOUT_SECONDS = 30
 def render_login() -> None:
     _, center, _ = st.columns([1, 1.35, 1])
     with center:
+        render_logo(width=132, centered=False)
         st.markdown('<div class="apple-eyebrow">Workspace</div>', unsafe_allow_html=True)
         st.title("Enterprise HR Copilot")
         st.markdown(

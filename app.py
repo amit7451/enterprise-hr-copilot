@@ -1,7 +1,14 @@
 """Enterprise HR Copilot - Streamlit entry point.   Run with:  streamlit run app.py"""
+from pathlib import Path
+
 import streamlit as st
 
-st.set_page_config(page_title="Enterprise HR Copilot", page_icon="✦", layout="wide")
+_LOGO = Path(__file__).resolve().parent / "ui" / "assets" / "logo.png"
+st.set_page_config(
+    page_title="Enterprise HR Copilot",
+    page_icon=str(_LOGO) if _LOGO.is_file() else "✦",
+    layout="wide",
+)
 
 from database.constants import ROLE_HR_ADMIN  # noqa: E402
 from ui.admin import render_admin  # noqa: E402

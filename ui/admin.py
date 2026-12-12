@@ -11,7 +11,7 @@ from tools.validation import ValidationError
 from ui.chat import render_chat
 from ui.components import flash, pretty_status_rows, reset_conversation, show_flash, sign_out
 from ui.services import Services, load_sample_documents
-from ui.styles import render_profile_card, status_badge
+from ui.styles import render_logo, render_profile_card, status_badge
 
 PAGES = ("Dashboard", "Policy Documents", "Leave Requests", "HR Tickets", "HR Assistant")
 ACCESS_LABELS = {ACCESS_ALL: "All employees", ACCESS_HR_ONLY: "HR only"}
@@ -19,6 +19,7 @@ ACCESS_LABELS = {ACCESS_ALL: "All employees", ACCESS_HR_ONLY: "HR only"}
 
 def _sidebar(user: dict) -> str:
     with st.sidebar:
+        render_logo(width=116, centered=False)
         render_profile_card(user["full_name"], "HR Admin", user["employee_id"])
         page = st.radio("Navigate", PAGES, label_visibility="collapsed")
         st.divider()

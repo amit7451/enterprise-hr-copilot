@@ -1,8 +1,14 @@
 """Apple-inspired minimal design system for Enterprise HR Copilot."""
 from __future__ import annotations
 
+import base64
 import html
+from functools import lru_cache
+from pathlib import Path
+
 import streamlit as st
+
+LOGO_PATH = Path(__file__).resolve().parent / "assets" / "logo.png"
 
 APPLE_CSS = """
 <style>
@@ -395,8 +401,45 @@ section[data-testid="stSidebar"] .stButton > button {
 .apple-badge-rejected { background: #FDECEC; color: #B42318; }
 .apple-badge-open, .apple-badge-in-progress { background: #EAF2FF; color: #005BB5; }
 .apple-badge-closed { background: #F0F0F5; color: #52525B; }
+
+.apple-logo-wrap {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.apple-logo-wrap.centered {
+    justify-content: center;
+    margin-bottom: 0.9rem;
+}
+
+.apple-logo-img {
+    height: auto;
+    display: block;
+    mix-blend-mode: multiply;
+}
 </style>
 """
+
+
+@lru_cache(maxsize=1)
+def _logo_data_uri() -> str | None:
+    if not LOGO_PATH.is_file():
+        return None
+    encoded = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
+    return f"data:image/png;base64,{encoded}"
+
+
+def render_logo(width: int = 124, centered: bool = False) -> None:
+    """Render the HRPilot brand logo seamlessly over light surfaces."""
+    uri = _logo_data_uri()
+    if not uri:
+        return
+    cls = "apple-logo-wrap centered" if centered else "apple-logo-wrap"
+    st.markdown(
+        f'<div class="{cls}"><img class="apple-logo-img" src="{uri}" alt="HRPilot" style="width:{width}px;" /></div>',
+        unsafe_allow_html=True,
+    )
 
 
 def inject_apple_styles() -> None:
