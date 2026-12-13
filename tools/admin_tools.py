@@ -19,6 +19,23 @@ def dashboard_counts(actor: dict) -> dict:
     }
 
 
+def list_all_leave_balances(
+    actor: dict, employee_query: str | None = None, only_with_balance: bool = False
+) -> list[dict]:
+    """Return leave balances across employees (HR Admin only)."""
+    require_admin(actor)
+    rows = repository.list_all_leave_balances()
+    if employee_query:
+        needle = employee_query.strip().lower()
+        rows = [
+            r for r in rows
+            if needle in r["full_name"].lower() or needle in r["employee_id"].lower()
+        ]
+    if only_with_balance:
+        rows = [r for r in rows if r["available_days"] > 0]
+    return rows
+
+
 def list_all_leave_requests(actor: dict, status: str | None = None) -> list[dict]:
     require_admin(actor)
     if status is not None and status not in LEAVE_STATUSES:

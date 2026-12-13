@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import streamlit as st
 
+from database.constants import ROLE_HR_ADMIN
 from ui.services import Services
 
 EXAMPLES = (
@@ -10,6 +11,13 @@ EXAMPLES = (
     "What is my leave balance?",
     "I'd like to apply for casual leave next Friday because of a family event",
     "Raise a ticket: my health insurance card has not arrived",
+)
+
+ADMIN_EXAMPLES = (
+    "Which employees have leave balance left?",
+    "Show pending leave requests",
+    "Show open HR tickets",
+    "How long does HR have to investigate a grievance?",
 )
 
 
@@ -30,8 +38,9 @@ def render_chat(services: Services, user: dict) -> None:
     messages: list[dict] = st.session_state.setdefault("chat_messages", [])
     if not messages:
         st.caption("Suggested prompts")
+        suggestions = ADMIN_EXAMPLES if user.get("role") == ROLE_HR_ADMIN else EXAMPLES
         cols = st.columns(2)
-        for idx, example in enumerate(EXAMPLES):
+        for idx, example in enumerate(suggestions):
             if cols[idx % 2].button(example, key=f"example_{idx}", use_container_width=True):
                 st.session_state["queued_prompt"] = example
                 st.rerun()

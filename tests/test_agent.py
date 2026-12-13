@@ -211,3 +211,29 @@ def test_general_query_uses_llm_text(store, users):
     agent, llm = make_agent(store, {}, text="Hello! Ask me about policies, leave or tickets.")
     out = agent.chat(users["priya.sharma"], "s1", "hi there")
     assert out["intent"] == "general_hr_query" and out["response"].startswith("Hello!")
+
+
+def test_admin_can_query_employee_leave_balances_and_requests(store, users):
+    script = {
+        "balance": IntentResult(intent="admin_hr_query", admin_scope="leave_balances"),
+        "pending": IntentResult(intent="admin_hr_query", admin_scope="leave_requests"),
+        "tickets": IntentResult(intent="admin_hr_query", admin_scope="tickets"),
+    }
+    agent, _ = make_agent(store, script)
+    bal = agent.chat(users["hr.admin"], "s1", "which employee have leave balance left")
+    assert bal["intent"] == "admin_hr_query"
+    assert "Priya Sharma" in bal["response"] and "Ananya Iyer" in bal["response"]
+
+    req = agent.chat(users["hr.admin"], "s1", "show pending leave requests")
+    assert "LR-" in req["response"]
+
+    tkt = agent.chat(users["hr.admin"], "s1", "show open tickets")
+    assert "HR-" in tkt["response"]
+
+
+def test_employee_is_denied_admin_hr_query(store, users):
+    script = {"balance": IntentResult(intent="admin_hr_query", admin_scope="leave_balances")}
+    agent, _ = make_agent(store, script)
+    out = agent.chat(users["priya.sharma"], "s1", "which employee has leave balance left")
+    assert "HR Admin access" in out["response"]
+    assert "Rahul Verma" not in out["response"]

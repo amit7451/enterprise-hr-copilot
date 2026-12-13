@@ -64,6 +64,32 @@ def _dashboard(services: Services, user: dict) -> None:
     else:
         st.success("No pending leave requests.")
 
+    st.markdown(
+        '<div class="apple-section-head" style="margin-top:1.75rem;">'
+        '<div class="apple-section-title">Employee leave balances</div>'
+        '<div class="apple-section-desc">Remaining working days across all employees (pending requests are reserved).</div>'
+        "</div>",
+        unsafe_allow_html=True,
+    )
+    balances = admin_tools.list_all_leave_balances(user)
+    if balances:
+        st.dataframe(
+            pretty_status_rows(
+                balances,
+                {
+                    "full_name": "Employee",
+                    "employee_id": "ID",
+                    "leave_type": "Type",
+                    "total_days": "Total",
+                    "used_days": "Used",
+                    "pending_days": "Pending",
+                    "available_days": "Available",
+                },
+            ),
+            hide_index=True,
+            use_container_width=True,
+        )
+
 
 def _documents(services: Services) -> None:
     st.markdown(

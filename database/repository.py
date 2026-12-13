@@ -74,6 +74,34 @@ def get_leave_balances(employee_id: str) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def list_all_leave_balances() -> list[dict]:
+    """Return leave balances for all employees including pending reserved days."""
+    sql = """
+        SELECT e.employee_id, e.full_name, e.department,
+               lb.leave_type, lb.total_days, lb.used_days,
+               COALESCE((
+                   SELECT SUM(lr.days)
+                   FROM leave_requests lr
+                   WHERE lr.employee_id = lb.employee_id
+                     AND lr.leave_type = lb.leave_type
+                     AND lr.status = 'Pending'
+               ), 0) AS pending_days
+        FROM leave_balances lb
+        JOIN employees e ON e.employee_id = lb.employee_id
+        ORDER BY e.full_name, lb.leave_type
+    """
+    with get_connection() as conn:
+        rows = conn.execute(sql).fetchall()
+    return [
+        dict(r)
+        | {
+            "pending_days": float(r["pending_days"]),
+            "available_days": float(r["total_days"]) - float(r["used_days"]) - float(r["pending_days"]),
+        }
+        for r in rows
+    ]
+
+
 def get_reserved_days(employee_id: str, leave_type: str) -> float:
     """Days already requested (Pending) but not yet approved."""
     with get_connection() as conn:

@@ -67,6 +67,7 @@ def test_employee_cannot_use_admin_actions(app_env, users):
     for call in (
         lambda: admin_tools.decide_leave_request(priya, 1, "Approved"),
         lambda: admin_tools.list_all_tickets(priya),
+        lambda: admin_tools.list_all_leave_balances(priya),
         lambda: admin_tools.set_ticket_status(priya, 1, "Closed"),
     ):
         with pytest.raises(PermissionDenied):
