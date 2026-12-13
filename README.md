@@ -19,6 +19,11 @@ confirmation step) and creates HR tickets - plus a minimal HR Admin dashboard.
 > This is a prototype for demonstration and does **not** provide production-grade enterprise security (see
 > [Security notes](#security-notes)).
 
+### Documentation & Demo
+
+- **Project Report:** [PDF (view on GitHub)](documentation/Enterprise_HR_Copilot_Project_Report.pdf) | [Word (.docx)](documentation/Enterprise_HR_Copilot_Project_Report.docx)
+- **Video Walkthrough:** [Enterprise HR Copilot Demo (MP4, 5m 50s)](demo/enterprise-hr-copilot-demo.mp4) — also see [demo/README.md](demo/README.md)
+
 ---
 
 ## 1. Quick start (local)
@@ -139,6 +144,8 @@ utils/                    logging, prompt-injection checks, text helpers
 data/sample_docs/         sample policies (PDF + TXT) and manifest.json
 evaluation/               sample questions + evaluation script
 tests/                    pytest suite
+documentation/            project report (PDF + DOCX)
+demo/                     recorded walkthrough video (MP4)
 scripts/make_sample_pdf.py  regenerates the sample PDF (needs reportlab)
 Dockerfile  requirements.txt  .env.example
 ```

@@ -9,3 +9,5 @@ venv/
 data/hr_copilot.db
 data/chroma/
 data/logs/
+# raw local screen recordings (keep compressed version in demo/)
+Recording *.mp4
