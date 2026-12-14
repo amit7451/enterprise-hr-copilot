@@ -74,6 +74,7 @@ class Settings:
     company_name: str
     auto_ingest_samples: bool
     show_demo_credentials: bool
+    onboarding_web_fallback: bool = False
 
 
 @lru_cache(maxsize=1)
@@ -99,6 +100,7 @@ def get_settings() -> Settings:
         company_name=_get("COMPANY_NAME", "Acme Tech Pvt Ltd (Sample Company)"),
         auto_ingest_samples=_as_bool("AUTO_INGEST_SAMPLES", True),
         show_demo_credentials=_as_bool("SHOW_DEMO_CREDENTIALS", True),
+        onboarding_web_fallback=_as_bool("ONBOARDING_WEB_FALLBACK", False),
     )
 
 

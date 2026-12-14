@@ -5,8 +5,16 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from rag.onboarding import (  # noqa: F401 - re-exported as part of agent contracts
+    ChecklistItem,
+    OnboardingChecklistResult,
+    RawChecklistItem,
+    RawOnboardingChecklist,
+)
+
 INTENTS = (
     "policy_question",
+    "onboarding_question",
     "leave_balance",
     "leave_application",
     "hr_ticket",
@@ -18,7 +26,13 @@ TOOL_INTENTS = ("leave_balance", "leave_application", "hr_ticket", "admin_hr_que
 
 class IntentResult(BaseModel):
     intent: Literal[
-        "policy_question", "leave_balance", "leave_application", "hr_ticket", "admin_hr_query", "general_hr_query"
+        "policy_question",
+        "onboarding_question",
+        "leave_balance",
+        "leave_application",
+        "hr_ticket",
+        "admin_hr_query",
+        "general_hr_query",
     ] = Field(description="The single best intent for the user's latest message.")
     leave_type: Optional[str] = Field(default=None, description="Annual, Sick or Casual, if known.")
     start_date: Optional[str] = Field(default=None, description="Leave start date, YYYY-MM-DD.")

@@ -23,3 +23,7 @@ class HRState(TypedDict, total=False):
     error: str
     response: str
     sources: list[dict]
+    trace: list[str]
+    onboarding_checklist: dict | None
+    web_results: list[dict]
+    web_fallback_status: str

@@ -397,10 +397,10 @@ section[data-testid="stSidebar"] .stButton > button {
 }
 
 .apple-badge-pending { background: #FFF4E5; color: #9A5B00; }
-.apple-badge-approved, .apple-badge-resolved { background: #E7F7EE; color: #166534; }
+.apple-badge-approved, .apple-badge-resolved, .apple-badge-completed { background: #E7F7EE; color: #166534; }
 .apple-badge-rejected { background: #FDECEC; color: #B42318; }
-.apple-badge-open, .apple-badge-in-progress { background: #EAF2FF; color: #005BB5; }
-.apple-badge-closed { background: #F0F0F5; color: #52525B; }
+.apple-badge-open, .apple-badge-in-progress, .apple-badge-confirmed-policy { background: #EAF2FF; color: #005BB5; }
+.apple-badge-closed, .apple-badge-suggested, .apple-badge-web-fallback { background: #F0F0F5; color: #52525B; }
 
 .apple-logo-wrap {
     display: flex;

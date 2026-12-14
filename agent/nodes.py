@@ -1,6 +1,6 @@
 """Node implementations for the LangGraph workflow.
 
-Graph:  classify_intent -> (policy_retrieval | hr_tools | -) -> generate_response
+Graph:  classify_intent -> (policy_retrieval | onboarding_checklist | hr_tools | -) -> generate_response
 """
 from __future__ import annotations
 
@@ -13,8 +13,9 @@ from agent.state import HRState
 from authentication.permissions import PermissionDenied
 from config import Settings
 from database.constants import LEAVE_TYPES, ROLE_HR_ADMIN, TICKET_CATEGORIES
-from rag import qa
+from rag import onboarding, qa
 from rag.vector_store import PolicyVectorStore
+from rag.web_fallback import WebFallbackAdapter
 from tools import admin_tools
 from tools.registry import build_tools
 from tools.validation import ValidationError, normalize_ticket_category
@@ -82,6 +83,12 @@ def keyword_intent(query: str) -> IntentResult:
         return IntentResult(intent="leave_application")
     if re.search(r"\b(ticket|complaint|raise an? (issue|ticket))\b", q):
         return IntentResult(intent="hr_ticket")
+    if re.search(
+        r"\b(onboarding|new\s+joiners?|first\s+(week|day)|joining\s+formalit(?:y|ies)|"
+        r"initial\s+hr\s+formalit(?:y|ies)|pre[- ]?boarding)\b",
+        q,
+    ) or re.search(r"\bdocuments?\b.{0,30}\b(submit|upload|provide|required)\b", q):
+        return IntentResult(intent="onboarding_question")
     return IntentResult(intent="policy_question")
 
 
@@ -97,32 +104,46 @@ def _history(state: HRState, turns: int) -> list[dict]:
     return messages[-(turns * 2):]
 
 
+def _trace_with(state: HRState, *steps: str) -> list[str]:
+    return [*list(state.get("trace") or []), *steps]
+
+
 class HRCopilotNodes:
-    def __init__(self, llm, store: PolicyVectorStore, settings: Settings):
+    def __init__(
+        self,
+        llm,
+        store: PolicyVectorStore,
+        settings: Settings,
+        web_fallback: WebFallbackAdapter | None = None,
+    ):
         self.llm = llm
         self.store = store
         self.settings = settings
+        self.web_fallback = web_fallback or WebFallbackAdapter(
+            provider=None, enabled=settings.onboarding_web_fallback
+        )
 
     # ----------------------------------------------------- 1. intent classification
     def classify_intent(self, state: HRState) -> dict:
         user = state["user"]
         query = sanitize_user_text(state.get("query", ""))
+        trace = _trace_with(state, "classify_intent")
         if not query:
-            return {"intent": "general_hr_query", "response": "Please type a question or request."}
+            return {"intent": "general_hr_query", "response": "Please type a question or request.", "trace": trace}
 
         hits = detect_prompt_injection(query, check_privilege_claims=user["role"] != ROLE_HR_ADMIN)
         if hits:
             log_event(logger, "injection_blocked", logging.WARNING, user=user["user_id"], patterns=",".join(hits))
-            return {"intent": "blocked", "response": BLOCKED_MESSAGE}
+            return {"intent": "blocked", "response": BLOCKED_MESSAGE, "trace": trace}
 
         pending = state.get("pending_action")
         if pending:
             decision = parse_confirmation(query)
             if decision:  # deterministic: the LLM never decides whether a request is confirmed
-                return {"intent": "leave_application", "confirmation": decision}
+                return {"intent": "leave_application", "confirmation": decision, "trace": trace}
 
         result = self._classify_with_llm(state, query)
-        updates: dict = {"intent": result.intent, "extracted": result.model_dump()}
+        updates: dict = {"intent": result.intent, "extracted": result.model_dump(), "trace": trace}
         if result.intent != "leave_application":
             updates["leave_draft"] = None
             if pending:
@@ -135,8 +156,11 @@ class HRCopilotNodes:
             "You are the intent classifier of an HR assistant. "
             f"Today is {date.today():%A, %Y-%m-%d}.\n"
             "Classify the employee's latest message into exactly one intent:\n"
+            "- onboarding_question: asks about new joiner onboarding steps, first-week or first-day tasks, "
+            "initial HR formalities, documents to submit when joining, completing onboarding, or pending "
+            "onboarding steps.\n"
             "- policy_question: asks about company HR policies, rules, entitlements or procedures "
-            "(notice periods, carry-forward, remote work, benefits, conduct...).\n"
+            "(notice periods, carry-forward, remote work, benefits, conduct...) that are not onboarding checklists.\n"
             "- leave_balance: asks how many leave days the logged-in user themselves has left.\n"
             "- leave_application: wants to apply for / request / take leave, OR is giving details "
             "(dates, type, reason) for a leave request already being discussed.\n"
@@ -188,14 +212,56 @@ class HRCopilotNodes:
             )
         except Exception as exc:
             log_event(logger, "retrieval_failed", logging.ERROR, error=type(exc).__name__)
-            return {"retrieved": [], "standalone_query": query, "error": "retrieval_failed"}
+            return {
+                "retrieved": [],
+                "standalone_query": query,
+                "error": "retrieval_failed",
+                "trace": _trace_with(state, "policy_retrieval"),
+            }
 
         # Retrieved documents are untrusted: drop any chunk that tries to instruct the model.
         safe = [c for c in chunks if not detect_prompt_injection(c["text"])]
         if len(safe) != len(chunks):
             log_event(logger, "retrieved_chunks_dropped", logging.WARNING, dropped=len(chunks) - len(safe))
         log_event(logger, "retrieval", user=user["user_id"], chunks=len(safe))
-        return {"retrieved": safe, "standalone_query": standalone}
+        return {"retrieved": safe, "standalone_query": standalone, "trace": _trace_with(state, "policy_retrieval")}
+
+    # -------------------------------------------------------- 2b. onboarding checklist
+    def run_onboarding_pipeline(
+        self,
+        user: dict,
+        query: str,
+        history: list[dict] | None = None,
+        *,
+        include_web_fallback: bool | None = None,
+    ) -> tuple[onboarding.OnboardingChecklistResult, list[str], str, list[dict]]:
+        """Shared onboarding execution used by both LangGraph and the dedicated UI page."""
+        return onboarding.run_onboarding_pipeline(
+            self.llm,
+            self.store,
+            user,
+            query,
+            history or [],
+            self.settings,
+            web_fallback=self.web_fallback,
+            include_web_fallback=include_web_fallback,
+        )
+
+    def onboarding_checklist(self, state: HRState) -> dict:
+        user = state["user"]
+        query = sanitize_user_text(state.get("query", ""))
+        history = _history(state, self.settings.history_turns)
+        result, step_trace, standalone, chunks = self.run_onboarding_pipeline(user, query, history)
+        return {
+            "standalone_query": standalone,
+            "retrieved": chunks,
+            "onboarding_checklist": result.model_dump(),
+            "sources": result.sources,
+            "web_results": [item.model_dump() for item in result.web_items],
+            "web_fallback_status": result.web_fallback_status,
+            "error": result.error_code or "",
+            "trace": _trace_with(state, *step_trace),
+        }
 
     # ------------------------------------------------------------- 3. HR tool execution
     def hr_tools(self, state: HRState) -> dict:
@@ -203,20 +269,23 @@ class HRCopilotNodes:
         intent = state["intent"]
         try:
             if intent == "leave_balance":
-                return self._leave_balance(tools)
-            if intent == "hr_ticket":
-                return self._create_ticket(state, tools)
-            if intent == "admin_hr_query":
-                return self._admin_hr_query(state)
-            return self._leave_application(state, tools)
+                out = self._leave_balance(tools)
+            elif intent == "hr_ticket":
+                out = self._create_ticket(state, tools)
+            elif intent == "admin_hr_query":
+                out = self._admin_hr_query(state)
+            else:
+                out = self._leave_application(state, tools)
         except PermissionDenied as exc:
             log_event(logger, "permission_denied", logging.WARNING, user=state["user"]["user_id"], intent=intent)
-            return {"tool_result": {"ok": False, "message": f"⛔ {exc}"}}
+            out = {"tool_result": {"ok": False, "message": f"⛔ {exc}"}}
         except ValidationError as exc:
-            return {"tool_result": {"ok": False, "message": f"⚠️ {exc}"}}
+            out = {"tool_result": {"ok": False, "message": f"⚠️ {exc}"}}
         except Exception as exc:
             logger.exception("tool_failed intent=%s error=%s", intent, type(exc).__name__)
-            return {"tool_result": {"ok": False, "message": GENERIC_ERROR}}
+            out = {"tool_result": {"ok": False, "message": GENERIC_ERROR}}
+        out["trace"] = _trace_with(state, "hr_tools")
+        return out
 
     @staticmethod
     def _leave_balance(tools) -> dict:
@@ -398,11 +467,26 @@ class HRCopilotNodes:
             text = (state.get("tool_result") or {}).get("message") or GENERIC_ERROR
         elif intent == "policy_question":
             text, sources = self._policy_answer(state)
+        elif intent == "onboarding_question":
+            text, sources = self._onboarding_answer(state)
         else:
             text = self._general_answer(state)
 
+        trace = _trace_with(state, "generate_response")
         log_event(logger, "workflow_complete", user=state["user"]["user_id"], intent=intent, sources=len(sources))
-        return {"response": text, "sources": sources, "messages": [{"role": "assistant", "content": text}]}
+        return {
+            "response": text,
+            "sources": sources,
+            "trace": trace,
+            "messages": [{"role": "assistant", "content": text}],
+        }
+
+    def _onboarding_answer(self, state: HRState) -> tuple[str, list[dict]]:
+        raw_checklist = state.get("onboarding_checklist")
+        if not raw_checklist:
+            return onboarding.GENERIC_ONBOARDING_ERROR, []
+        checklist = onboarding.OnboardingChecklistResult.model_validate(raw_checklist)
+        return onboarding.format_onboarding_response(checklist), checklist.sources
 
     def _policy_answer(self, state: HRState) -> tuple[str, list[dict]]:
         if state.get("error"):
