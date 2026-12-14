@@ -92,7 +92,7 @@ def test_admin_dashboard_and_approval(run_app, users):
     assert not at.exception
     labels = [m.label for m in at.metric]
     assert labels == ["Total employees", "Pending leave requests", "Total HR tickets", "Uploaded HR documents"]
-    assert at.metric[0].value == "4" and at.metric[3].value == "5"
+    assert at.metric[0].value == "4" and at.metric[3].value == "6"
 
     at.sidebar.radio[0].set_value("Leave Requests").run()
     pending = repository.list_leave_requests(status="Pending")[0]

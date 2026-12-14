@@ -51,7 +51,7 @@ Open <http://localhost:8501>. On the **first start** the app
 
 1. creates `data/hr_copilot.db` and seeds the demo employees (automatic database initialisation),
 2. downloads the embedding model (~90 MB, once),
-3. indexes the five sample policy documents from `data/sample_docs/` into ChromaDB.
+3. indexes the six sample policy documents from `data/sample_docs/` into ChromaDB.
 
 To (re)initialise only the database from the command line: `python -m database.seed`.
 

@@ -26,11 +26,12 @@ def test_sample_documents_are_indexed(store):
     docs = {d["source"]: d for d in store.list_documents()}
     assert set(docs) == {
         "leave_policy.pdf", "remote_work_policy.txt", "code_of_conduct.txt",
-        "benefits_and_learning.txt", "hr_only_grievance_procedure.txt",
+        "benefits_and_learning.txt", "onboarding_policy.txt", "hr_only_grievance_procedure.txt",
     }
     assert docs["leave_policy.pdf"]["pages"] == 3
+    assert docs["onboarding_policy.txt"]["access_level"] == "all"
     assert docs["hr_only_grievance_procedure.txt"]["access_level"] == "hr_only"
-    assert store.count_documents() == 5
+    assert store.count_documents() == 6
 
 
 def test_retrieval_returns_source_and_page(store):
@@ -68,7 +69,7 @@ def test_reupload_replaces_document(store):
     ingest_document(store, "code_of_conduct.txt", b"Short replacement policy text about parking permits for visitors.")
     docs = {d["source"]: d for d in store.list_documents()}
     assert docs["code_of_conduct.txt"]["chunks"] == 1 < before
-    assert store.count_documents() == 5
+    assert store.count_documents() == 6
 
 
 def test_ingestion_validation(store):

@@ -133,3 +133,17 @@ def ingest_sample_documents(store: PolicyVectorStore, sample_dir: Path, **kwargs
                 ingest_document(store, path.name, path.read_bytes(), manifest.get(path.name, ACCESS_ALL), **kwargs)
             )
     return results
+
+
+def ingest_missing_sample_documents(store: PolicyVectorStore, sample_dir: Path, **kwargs) -> list[IngestResult]:
+    """Ingest only bundled sample policies that are not yet indexed in ``store``."""
+    existing = {d["source"] for d in store.list_documents()}
+    manifest_path = sample_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    results = []
+    for path in sorted(sample_dir.iterdir()):
+        if path.suffix.lower() in ALLOWED_EXTENSIONS and safe_filename(path.name) not in existing:
+            results.append(
+                ingest_document(store, path.name, path.read_bytes(), manifest.get(path.name, ACCESS_ALL), **kwargs)
+            )
+    return results

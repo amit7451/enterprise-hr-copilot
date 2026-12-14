@@ -11,7 +11,7 @@ from agent.llm import LLMConfigError, build_llm
 from config import Settings, get_settings
 from database.seed import init_database
 from rag.embeddings import Embedder, SentenceTransformerEmbedder
-from rag.ingestion import ingest_sample_documents
+from rag.ingestion import ingest_missing_sample_documents, ingest_sample_documents
 from rag.vector_store import PolicyVectorStore
 from utils.logging_config import get_logger, log_event, setup_logging
 
@@ -40,10 +40,21 @@ def build_services(settings: Settings, embedder: Embedder | None = None, llm=Non
     store = PolicyVectorStore(settings.chroma_dir, embedder or SentenceTransformerEmbedder(settings.embedding_model))
 
     kb_error = None
-    if settings.auto_ingest_samples and store.is_empty():
+    if settings.auto_ingest_samples:
         try:
-            count = load_sample_documents(store, settings)
-            log_event(logger, "sample_documents_loaded", count=count)
+            if store.is_empty():
+                count = load_sample_documents(store, settings)
+            else:
+                count = len(
+                    ingest_missing_sample_documents(
+                        store,
+                        settings.sample_docs_dir,
+                        chunk_size=settings.chunk_size,
+                        chunk_overlap=settings.chunk_overlap,
+                    )
+                )
+            if count:
+                log_event(logger, "sample_documents_loaded", count=count)
         except Exception as exc:  # e.g. the embedding model could not be downloaded
             kb_error = f"Sample documents could not be indexed ({type(exc).__name__}: {exc})"
             log_event(logger, "sample_ingest_failed", logging.ERROR, error=type(exc).__name__)

@@ -135,11 +135,11 @@ def test_normal_onboarding_query_with_valid_evidence(store, users):
     assert first["requirement_type"] == "confirmed_policy"
     assert first["deadline"] == "Within 7 days of joining"
     assert first["status"] == "pending"
-    assert first["source"] == "onboarding_handbook.txt"
+    assert first["source"] in {"onboarding_policy.txt", "onboarding_handbook.txt"}
     assert second["requirement_type"] == "suggested_step"
     assert second["deadline"] is None
     assert "**Sources:**" in out["response"]
-    assert any(s["source"] == "onboarding_handbook.txt" for s in out["sources"])
+    assert any(s["source"] in {"onboarding_policy.txt", "onboarding_handbook.txt"} for s in out["sources"])
 
 
 # ------------------------------------------------------------------ 2. Partial evidence
@@ -169,7 +169,7 @@ def test_partial_evidence_returns_supported_items_and_missing_note(store, users)
     assert checklist["status"] == "partial"
     assert checklist["sufficient_evidence"] is False
     assert len(checklist["items"]) == 1
-    assert checklist["items"][0]["source"] == "benefits_and_learning.txt"
+    assert checklist["items"][0]["source"] in {"benefits_and_learning.txt", "onboarding_policy.txt"}
     assert "laptop pickup" in checklist["missing_info_note"]
     assert "Partial coverage" in out["response"]
 
@@ -178,11 +178,11 @@ def test_partial_evidence_returns_supported_items_and_missing_note(store, users)
 def test_no_relevant_evidence_does_not_fabricate_and_skips_llm(store, users):
     agent, llm = _make_agent(
         store,
-        intent_map={"helicopter": IntentResult(intent="onboarding_question")},
+        intent_map={"cryptocurrency": IntentResult(intent="onboarding_question")},
         checklist_handler=RawOnboardingChecklist(sufficient_evidence=True, items=[]),
     )
 
-    out = agent.chat(users["priya.sharma"], "ob-3", "What is the onboarding checklist for helicopter pilots?")
+    out = agent.chat(users["priya.sharma"], "ob-3", "cryptocurrency mining rig overclocking")
     checklist = out["onboarding_checklist"]
     assert checklist["status"] == "no_evidence"
     assert checklist["items"] == []
@@ -365,11 +365,11 @@ def test_optional_web_fallback_success_stays_separated_from_company_policy(store
     adapter = WebFallbackAdapter(provider=provider, enabled=True)
     agent, _ = _make_agent(
         store,
-        intent_map={"helicopter": IntentResult(intent="onboarding_question")},
+        intent_map={"cryptocurrency": IntentResult(intent="onboarding_question")},
         web_fallback=adapter,
     )
 
-    out = agent.chat(users["priya.sharma"], "ob-9", "What is the onboarding checklist for helicopter pilots?")
+    out = agent.chat(users["priya.sharma"], "ob-9", "cryptocurrency mining rig overclocking")
     checklist = out["onboarding_checklist"]
     assert checklist["status"] == "web_fallback_only"
     assert checklist["items"] == []  # never represented as company policy
@@ -397,10 +397,10 @@ def test_optional_web_fallback_unavailable_does_not_fabricate(store, users):
     adapter_none = WebFallbackAdapter(provider=None, enabled=True)
     agent_none, _ = _make_agent(
         store,
-        intent_map={"helicopter": IntentResult(intent="onboarding_question")},
+        intent_map={"cryptocurrency": IntentResult(intent="onboarding_question")},
         web_fallback=adapter_none,
     )
-    out_none = agent_none.chat(users["priya.sharma"], "ob-10a", "What is the onboarding checklist for helicopter pilots?")
+    out_none = agent_none.chat(users["priya.sharma"], "ob-10a", "cryptocurrency mining rig overclocking")
     assert out_none["onboarding_checklist"]["status"] == "no_evidence"
     assert out_none["onboarding_checklist"]["web_fallback_status"] == "unavailable"
     assert out_none["onboarding_checklist"]["web_items"] == []
@@ -410,10 +410,10 @@ def test_optional_web_fallback_unavailable_does_not_fabricate(store, users):
     adapter_err = WebFallbackAdapter(provider=FakeWebProvider(exc=ConnectionError("offline")), enabled=True)
     agent_err, _ = _make_agent(
         store,
-        intent_map={"helicopter": IntentResult(intent="onboarding_question")},
+        intent_map={"cryptocurrency": IntentResult(intent="onboarding_question")},
         web_fallback=adapter_err,
     )
-    out_err = agent_err.chat(users["priya.sharma"], "ob-10b", "What is the onboarding checklist for helicopter pilots?")
+    out_err = agent_err.chat(users["priya.sharma"], "ob-10b", "cryptocurrency mining rig overclocking")
     assert out_err["onboarding_checklist"]["status"] == "no_evidence"
     assert out_err["onboarding_checklist"]["web_fallback_status"] == "error"
     assert out_err["onboarding_checklist"]["web_items"] == []
@@ -422,8 +422,8 @@ def test_optional_web_fallback_unavailable_does_not_fabricate(store, users):
 # ------------------------------------------------------------------ 11. Employee role isolation
 def test_employee_role_isolation_on_hr_only_onboarding_docs(store, users):
     hr_only_onboarding = (
-        b"HR INTERNAL ONBOARDING SOP: HR team must run confidential background verification "
-        b"within 5 working days of new joiner acceptance."
+        b"HR INTERNAL SOP: HR team must complete third-party criminal background screening "
+        b"for executive hires."
     )
     ingest_document(store, "hr_only_onboarding_sop.txt", hr_only_onboarding, ACCESS_HR_ONLY)
 
@@ -432,24 +432,24 @@ def test_employee_role_isolation_on_hr_only_onboarding_docs(store, users):
         summary="Internal HR onboarding checklist.",
         items=[
             RawChecklistItem(
-                title="Run background verification",
-                description="HR must complete background verification within 5 working days.",
-                deadline="Within 5 working days",
+                title="Run background screening",
+                description="HR must complete third-party criminal background screening.",
+                deadline=None,
                 excerpt_indices=[1],
             )
         ],
     )
     agent, _ = _make_agent(
         store,
-        intent_map={"background verification": IntentResult(intent="onboarding_question")},
+        intent_map={"background screening": IntentResult(intent="onboarding_question")},
         checklist_handler=raw_checklist,
     )
 
-    emp_out = agent.chat(users["priya.sharma"], "ob-11", "onboarding background verification sop")
+    emp_out = agent.chat(users["priya.sharma"], "ob-11", "third-party criminal background screening sop")
     assert emp_out["onboarding_checklist"]["status"] == "no_evidence"
     assert "hr_only_onboarding_sop.txt" not in {s["source"] for s in emp_out["sources"]}
 
-    admin_out = agent.chat(users["hr.admin"], "ob-11-admin", "onboarding background verification sop")
+    admin_out = agent.chat(users["hr.admin"], "ob-11-admin", "third-party criminal background screening sop")
     assert admin_out["onboarding_checklist"]["status"] == "success"
     assert "hr_only_onboarding_sop.txt" in {s["source"] for s in admin_out["sources"]}
 
@@ -596,7 +596,7 @@ def test_employee_portal_onboarding_tab_and_chat_ui(app_env, users, monkeypatch)
     md_text = " ".join(m.value for m in at.markdown)
     caption_text = " ".join(c.value for c in at.caption)
     assert "Submit government ID proof and certificates to HR." in md_text
-    assert "onboarding_handbook.txt" in caption_text
+    assert "onboarding_policy.txt" in caption_text or "onboarding_handbook.txt" in caption_text
     assert "Within 7 days of joining" in caption_text
     assert "0 of 2 completed" in caption_text
 
@@ -613,7 +613,7 @@ def test_employee_portal_onboarding_tab_and_chat_ui(app_env, users, monkeypatch)
     assert not at.exception
     chat_md = " ".join(m.value for m in at.markdown)
     assert "Submit government ID proof" in chat_md
-    assert "onboarding_handbook.txt" in chat_md
+    assert "onboarding_policy.txt" in chat_md or "onboarding_handbook.txt" in chat_md
 
 
 def test_onboarding_ui_partial_no_evidence_error_and_web_fallback(app_env, users, monkeypatch):
@@ -651,7 +651,7 @@ def test_onboarding_ui_partial_no_evidence_error_and_web_fallback(app_env, users
     assert any("unavailable" in c.value.lower() for c in at.caption)
 
     # Test no-evidence empty state in UI
-    at.text_input(key=f"onboarding_query_{uid}").set_value("helicopter pilot onboarding")
+    at.text_input(key=f"onboarding_query_{uid}").set_value("cryptocurrency mining rig overclocking")
     at.checkbox(key=f"onboarding_web_{uid}").uncheck()
     at.button(key="generate_onboarding_btn").click().run()
     assert not at.exception
@@ -692,7 +692,7 @@ def test_onboarding_ui_web_fallback_success_and_user_isolation(app_env, users, m
     at.sidebar.radio[0].set_value("Onboarding Checklist").run()
 
     uid_priya = users["priya.sharma"]["user_id"]
-    at.text_input(key=f"onboarding_query_{uid_priya}").set_value("helicopter pilot onboarding")
+    at.text_input(key=f"onboarding_query_{uid_priya}").set_value("cryptocurrency mining rig overclocking")
     at.button(key="generate_onboarding_btn").click().run()
     assert not at.exception
     md_text = " ".join(m.value for m in at.markdown)
@@ -705,5 +705,26 @@ def test_onboarding_ui_web_fallback_success_and_user_isolation(app_env, users, m
     at.run()
     assert not at.exception
     assert any("Choose a suggested onboarding question" in i.value for i in at.info)
+
+
+def test_bundled_onboarding_policy_and_missing_sample_sync(app_env, store, users):
+    # Bundled onboarding_policy.txt retrieves for all standard onboarding prompt variants
+    for query in (
+        "What should I complete during my first week?",
+        "What documents do I need to submit?",
+        "How do I complete my onboarding?",
+        "What are the initial HR formalities?",
+        "What steps are pending in my onboarding?",
+    ):
+        hits = store.search(query, role="employee", k=4, min_relevance=0.05)
+        assert any(h["source"] == "onboarding_policy.txt" for h in hits), query
+
+    # Existing stores missing onboarding_policy.txt automatically ingest it on startup
+    store.delete_document("onboarding_policy.txt")
+    assert "onboarding_policy.txt" not in {d["source"] for d in store.list_documents()}
+    settings = dataclasses.replace(get_settings(), auto_ingest_samples=True)
+    built = services_module.build_services(settings, embedder=HashingEmbedder(), llm=FakeLLM({}))
+    assert "onboarding_policy.txt" in {d["source"] for d in built.store.list_documents()}
+
 
 

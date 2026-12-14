@@ -1,0 +1,27 @@
+ACME TECH PVT LTD - NEW JOINER ONBOARDING POLICY
+SAMPLE DOCUMENT FOR DEMONSTRATION ONLY. Acme Tech Pvt Ltd is a fictional company. Version 1.0.
+
+1. Purpose and scope
+This policy describes the mandatory onboarding steps, document submissions, and initial HR formalities for all new joiners at Acme Tech Pvt Ltd.
+
+2. Documents to submit for onboarding
+New joiners must submit the following onboarding documents to HR within 7 calendar days of their joining date:
+- Government-issued photo identity and address proof (such as PAN card and Aadhaar or Passport).
+- Educational degree certificates and prior employment relieving or experience letters, where applicable.
+- Bank account details and cancelled cheque or passbook copy for payroll setup.
+- Signed employment offer letter and Confidentiality and Code of Conduct acknowledgement.
+
+3. First-day and first-week initial HR formalities
+During the first week of joining, every new joiner must complete the following steps:
+- Day 1: Complete HR induction and collect your employee ID badge from the workplace operations desk (or confirm remote dispatch if working remotely).
+- Within 2 working days of joining: Complete IT laptop setup, configure multi-factor authentication (MFA), and enable the company VPN for internal system access.
+- Within 5 working days of joining: Read the Code of Conduct and Remote and Hybrid Work Policy, and disclose any potential conflict of interest to HR if applicable.
+- Within 5 working days of joining: Meet your reporting manager to review role expectations, core working hours (11:00 to 16:00 IST), and team in-office days.
+
+4. Benefits and equipment onboarding deadlines
+- Group health insurance: New joiners must submit dependent details (spouse and up to 2 dependent children) within 30 days of joining, as detailed in the Employee Benefits and Learning Policy.
+- Remote equipment setup: Eligible new joiners should review the Remote and Hybrid Work Policy within 60 days of joining to claim remote workstation support.
+
+5. Optional orientation activities and HR support
+- Suggested (optional): New joiners are encouraged to attend the weekly department welcome coffee session and schedule an introductory 1:1 with their onboarding buddy during the first two weeks.
+- Pending steps or missing access: If any portal access, document verification, or equipment step is pending beyond the stated timeline, contact HR at hr-help@acme-sample.example or raise an HR ticket under Document Request or Other.

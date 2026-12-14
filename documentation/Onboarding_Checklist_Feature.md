@@ -24,7 +24,7 @@ Rather than creating a separate agent, duplicating RAG logic, or replacing exist
 | **Web Search Fallback** (none existed originally) | — | Added optional, dependency-free `WebFallbackAdapter` in `rag/web_fallback.py` (disabled by default; graceful unavailable state when no provider is wired) |
 | **Employee Streamlit UI** (`ui/employee.py`, `ui/chat.py`, `ui/styles.py`) | Existing **Assistant** (`ui/chat.py`) and **My Leave & Tickets** views unchanged | Added a dedicated **Onboarding Checklist** tab in `ui/employee.py` backed by the same pipeline via `HRCopilotAgent.generate_onboarding_checklist()` |
 
-No new vector database (such as Pinecone) or third-party web search dependency (such as Tavily) was introduced, and none of the 5 bundled `data/sample_docs/` files were altered.
+No new vector database (such as Pinecone) or third-party web search dependency (such as Tavily) was introduced. A bundled sample document `data/sample_docs/onboarding_policy.txt` (with `"onboarding_policy.txt": "all"` in `data/sample_docs/manifest.json`) was added so onboarding questions work immediately out of the box alongside the existing 5 sample documents, and `ui/services.py` automatically indexes any newly added bundled sample document into an existing local ChromaDB store via `ingest_missing_sample_documents()`.
 
 ---
 
@@ -73,10 +73,14 @@ flowchart TD
 - **`rag/web_fallback.py`**:
   - Protocol `WebFallbackProvider` and adapter `WebFallbackAdapter` returning `WebFallbackResult(status="used" | "unavailable" | "error", results, message)`.
   - Validates `http`/`https` URLs, strips prompt-injection results, never fabricates search output when disabled or unconfigured.
+- **`data/sample_docs/onboarding_policy.txt`**:
+  - Sample New Joiner Onboarding Policy covering required documents (ID/address proof, education/relieving certificates, bank details, signed acknowledgements within 7 calendar days), Day 1 and Week 1 HR/IT formalities (ID badge, laptop/MFA/VPN within 2 working days, policy review & manager sync within 5 working days), benefits/home-office allowance onboarding deadlines, and optional orientation activities.
 - **`tests/test_onboarding.py`**:
-  - 20 mocked unit, workflow, and Streamlit `AppTest` integration tests covering all required scenarios and boundary cases without live API calls.
+  - 21 mocked unit, workflow, and Streamlit `AppTest` integration tests covering all required scenarios, sample onboarding document retrieval, missing-sample sync, and boundary cases without live API calls.
 
 ### Modified Files
+- **`data/sample_docs/manifest.json`**: Registered `"onboarding_policy.txt": "all"` for all employees.
+- **`rag/ingestion.py` & `ui/services.py`**: Added `ingest_missing_sample_documents()` so existing local ChromaDB indexes automatically ingest newly bundled sample policies (like `onboarding_policy.txt`) when `AUTO_INGEST_SAMPLES=true`.
 - **`agent/state.py`**: Added `trace`, `onboarding_checklist`, `web_results`, and `web_fallback_status` to `HRState` while keeping all existing fields unchanged.
 - **`agent/schemas.py`**: Added `"onboarding_question"` to `INTENTS` and `IntentResult.intent`, and re-exported onboarding Pydantic models.
 - **`agent/nodes.py`**: Added `onboarding_checklist`, `run_onboarding_pipeline`, `_onboarding_answer`, `_trace_with`, and onboarding keyword/prompt rules; preserved existing `policy_retrieval`, `hr_tools`, and `_general_answer` logic.
@@ -178,7 +182,7 @@ All verification tests use mocked doubles (`FakeLLM`, `HashingEmbedder`, tempora
 .venv\Scripts\streamlit.exe run app.py
 ```
 
-Latest verified test run: **117 passed** (97 existing tests + 20 new onboarding unit, graph integration, and Streamlit `AppTest` UI tests).
+Latest verified test run: **118 passed** (97 existing tests + 21 new onboarding unit, graph integration, and Streamlit `AppTest` UI tests).
 
 ---
 
